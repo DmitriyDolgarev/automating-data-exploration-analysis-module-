@@ -12,16 +12,73 @@ class CorrelationAnalysis:
     def analyze_correlations(self):
         """Анализ корреляций"""
         if len(self.numeric_cols) < 2:
-            st.info("ℹДля анализа корреляций нужно как минимум 2 числовых столбца")
+            st.info("Для анализа корреляций нужно как минимум 2 числовых столбца")
             return
             
         st.subheader("Анализ корреляций")
         
+        # Выбор целевой переменной
+        if len(self.numeric_cols) > 1:
+            target_col = st.selectbox(
+                "Выберите целевую переменную для анализа корреляций:",
+                self.numeric_cols,
+                key='target_correlation'
+            )
+            
+            if target_col:
+                # Корреляции с целевой переменной
+                self._analyze_target_correlations(target_col)
+        
         # Матрица корреляций
         self._plot_correlation_heatmap()
         
+        # Анализ сильных корреляций
+        self._analyze_strong_correlations()
+        
         # Scatter plot для анализа взаимосвязей
         self._plot_scatter_analysis()
+    
+    def _analyze_target_correlations(self, target_col):
+        """Анализ корреляций с целевой переменной"""
+        # Вычисляем корреляции с целевой переменной
+        correlations = {}
+        for col in self.numeric_cols:
+            if col != target_col:
+                corr = self.df[col].corr(self.df[target_col])
+                correlations[col] = corr
+        
+        # Сортируем по абсолютному значению
+        sorted_correlations = dict(sorted(correlations.items(), 
+                                         key=lambda x: abs(x[1]), 
+                                         reverse=True))
+        
+        # Создаем DataFrame
+        target_corr_df = pd.DataFrame({
+            'Признак': sorted_correlations.keys(),
+            'Корреляция с целевой': [round(val, 3) for val in sorted_correlations.values()],
+            'Тип': ['Положительная' if val > 0 else 'Отрицательная' for val in sorted_correlations.values()]
+        })
+        
+        st.write(f"**Корреляции с целевой переменной ({target_col}):**")
+        st.dataframe(target_corr_df, width='stretch')
+        
+        # Визуализация топ-10 корреляций
+        top_10 = dict(list(sorted_correlations.items())[:10])
+        
+        fig = px.bar(
+            x=list(top_10.keys()),
+            y=list(top_10.values()),
+            title=f'Топ-10 признаков по корреляции с {target_col}',
+            labels={'x': 'Признак', 'y': 'Корреляция'},
+            color=list(top_10.values()),
+            color_continuous_scale='RdBu_r',
+            range_color=[-1, 1]
+        )
+        fig.update_layout(
+            xaxis_tickangle=-45,
+            height=400
+        )
+        st.plotly_chart(fig, use_container_width=True)
     
     def _plot_correlation_heatmap(self):
         """Построение тепловой карты корреляций"""
@@ -42,7 +99,10 @@ class CorrelationAnalysis:
             texttemplate='%{text}',    # Шаблон для отображения текста
             textfont={"size": 12},     # Размер шрифта
         ))
-        fig.update_layout(title='Матрица корреляций (Heatmap)')
+        fig.update_layout(
+            title='Матрица корреляций (Heatmap)',
+            height=600
+        )
         st.plotly_chart(fig, use_container_width=True)
     
     def _analyze_strong_correlations(self):
@@ -72,13 +132,13 @@ class CorrelationAnalysis:
         for corr in correlations:
             if corr['Корреляция'] > 0.7:
                 st.info(
-                    f"Наблюдается сильная положительная корреляция между "
-                    f"{corr['Признак 1']} и {corr['Признак 2']} (r = {corr['Корреляция']})"
+                    f"**Положительная корреляция:** {corr['Признак 1']} и {corr['Признак 2']} "
+                    f"(r = {corr['Корреляция']}) - рост одного признака сопровождается ростом другого"
                 )
             elif corr['Корреляция'] < -0.7:
                 st.info(
-                    f"Наблюдается сильная отрицательная корреляция между "
-                    f"{corr['Признак 1']} и {corr['Признак 2']} (r = {corr['Корреляция']})"
+                    f"**Отрицательная корреляция:** {corr['Признак 1']} и {corr['Признак 2']} "
+                    f"(r = {corr['Корреляция']}) - рост одного признака сопровождается падением другого"
                 )
     
     def _plot_scatter_analysis(self):
@@ -91,7 +151,26 @@ class CorrelationAnalysis:
                 y_feature = st.selectbox("Выберите признак Y:", self.numeric_cols, key='scatter_y')
             
             if x_feature != y_feature:
+                # Вычисляем корреляцию
+                correlation = self.df[x_feature].corr(self.df[y_feature])
+                
                 fig = px.scatter(self.df, x=x_feature, y=y_feature,
-                               title=f'Scatter plot: {x_feature} vs {y_feature}',
-                               trendline='ols')
+                               title=f'Scatter plot: {x_feature} vs {y_feature} (r = {correlation:.3f})',
+                               trendline='ols',
+                               opacity=0.6)
+                
+                # Добавляем информацию о корреляции
+                fig.add_annotation(
+                    x=0.02,
+                    y=0.98,
+                    xref="paper",
+                    yref="paper",
+                    text=f"r = {correlation:.3f}",
+                    showarrow=False,
+                    bgcolor="white",
+                    bordercolor="black",
+                    borderwidth=1,
+                    borderpad=4
+                )
+                
                 st.plotly_chart(fig, use_container_width=True)

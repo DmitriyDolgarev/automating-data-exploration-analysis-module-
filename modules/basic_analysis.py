@@ -1,5 +1,6 @@
 """Модуль базового анализа данных"""
 import pandas as pd
+import numpy as np
 import streamlit as st
 
 class BasicAnalysis:
@@ -8,12 +9,11 @@ class BasicAnalysis:
     
     def display_basic_info(self):
         """Отображение базовой информации о данных"""
-
         st.subheader("Первые 5 строк датасета")
-        st.dataframe(self.df.head(), width='stretch')  # Добавлено width='stretch'
+        st.dataframe(self.df.head(), width='stretch')
 
         st.subheader("Последние 5 строк датасета")
-        st.dataframe(self.df.tail(), width='stretch')  # Добавлено width='stretch'
+        st.dataframe(self.df.tail(), width='stretch')
 
         st.subheader("Базовая информация о данных")
         
@@ -28,13 +28,21 @@ class BasicAnalysis:
         with col4:
             st.metric("Дубликаты", self.df.duplicated().sum())
 
-        # Информация о типах данных
+        # Информация о типах данных - ИСПРАВЛЕННАЯ ВЕРСИЯ
         st.write("**Типы данных:**")
-        dtype_counts = self.df.dtypes.value_counts()
+        
+        # Способ 1: Самый простой и надежный
+        dtype_summary = {}
+        for dtype in self.df.dtypes:
+            dtype_name = str(dtype)
+            dtype_summary[dtype_name] = dtype_summary.get(dtype_name, 0) + 1
+        
+        # Создаем простой DataFrame с базовыми типами
         dtype_info = pd.DataFrame({
-            'Тип данных': [str(dt) for dt in dtype_counts.index],
-            'Количество': dtype_counts.values
+            'Тип данных': list(dtype_summary.keys()),
+            'Количество': list(dtype_summary.values())
         })
+        
         st.dataframe(dtype_info, width='stretch')
     
     def get_data_overview(self):
