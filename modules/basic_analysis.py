@@ -10,10 +10,10 @@ class BasicAnalysis:
         """Отображение базовой информации о данных"""
 
         st.subheader("Первые 5 строк датасета")
-        st.dataframe(self.df.head())
+        st.dataframe(self.df.head(), width='stretch')  # Добавлено width='stretch'
 
         st.subheader("Последние 5 строк датасета")
-        st.dataframe(self.df.tail())
+        st.dataframe(self.df.tail(), width='stretch')  # Добавлено width='stretch'
 
         st.subheader("Базовая информация о данных")
         
@@ -28,13 +28,14 @@ class BasicAnalysis:
         with col4:
             st.metric("Дубликаты", self.df.duplicated().sum())
 
-        
-        
         # Информация о типах данных
         st.write("**Типы данных:**")
-        dtype_info = pd.DataFrame(self.df.dtypes.value_counts()).reset_index()
-        dtype_info.columns = ['Тип данных', 'Количество']
-        st.dataframe(dtype_info, use_container_width=True)
+        dtype_counts = self.df.dtypes.value_counts()
+        dtype_info = pd.DataFrame({
+            'Тип данных': [str(dt) for dt in dtype_counts.index],
+            'Количество': dtype_counts.values
+        })
+        st.dataframe(dtype_info, width='stretch')
     
     def get_data_overview(self):
         """Получение обзора данных"""

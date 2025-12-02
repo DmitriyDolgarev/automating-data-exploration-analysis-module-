@@ -31,7 +31,7 @@ class NumericAnalysis:
                             for col in self.numeric_cols]
         desc_stats['variance'] = [self.df[col].var() for col in self.numeric_cols]
         desc_stats['skewness'] = [self.df[col].skew() for col in self.numeric_cols]
-        st.dataframe(desc_stats, use_container_width=True)
+        st.dataframe(desc_stats, width='stretch')
     
     def _detailed_column_analysis(self):
         """Детальный анализ выбранного числового столбца"""

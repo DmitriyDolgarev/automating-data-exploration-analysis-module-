@@ -39,7 +39,7 @@ class MissingAnalysis:
         missing_stats = missing_stats[missing_stats['Пропуски'] > 0].sort_values('Доля пропусков (%)', ascending=False)
         
         st.write("**Статистика пропусков по столбцам:**")
-        st.dataframe(missing_stats, use_container_width=True)
+        st.dataframe(missing_stats, width='stretch')
         
         # Анализ критических пропусков
         self._analyze_critical_missing(missing_stats)

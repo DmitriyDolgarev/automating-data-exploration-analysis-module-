@@ -8,10 +8,3 @@ def setup_page():
         layout="wide",
         initial_sidebar_state="expanded"
     )
-
-# Константы
-DEMO_DATASETS = {
-    "Titanic": "titanic",
-    "Iris": "iris", 
-    "Tips": "tips"
-}

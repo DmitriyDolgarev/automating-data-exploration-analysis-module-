@@ -20,9 +20,6 @@ class CorrelationAnalysis:
         # Матрица корреляций
         self._plot_correlation_heatmap()
         
-        # Анализ сильных корреляций
-        self._analyze_strong_correlations()
-        
         # Scatter plot для анализа взаимосвязей
         self._plot_scatter_analysis()
     
@@ -66,12 +63,12 @@ class CorrelationAnalysis:
         if strong_correlations:
             st.write("**Сильные корреляции (|r| > 0.7):**")
             strong_corr_df = pd.DataFrame(strong_correlations)
-            st.dataframe(strong_corr_df, use_container_width=True)
+            st.dataframe(strong_corr_df, width='stretch')
             
             self._generate_correlation_insights(strong_correlations)
     
     def _generate_correlation_insights(self, correlations):
-        """Генерация инсайтов по корреляциям"""
+        """Генерация выводов по корреляциям"""
         for corr in correlations:
             if corr['Корреляция'] > 0.7:
                 st.info(

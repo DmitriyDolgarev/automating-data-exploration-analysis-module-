@@ -85,7 +85,7 @@ class OutlierAnalysis:
         # Отображаем таблицу
         st.dataframe(
             stats_df,
-            use_container_width=True,
+            width='stretch',
             hide_index=True,
             column_config={
                 'Столбец': st.column_config.TextColumn(width="medium"),

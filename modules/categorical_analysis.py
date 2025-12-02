@@ -50,12 +50,23 @@ class CategoricalAnalysis:
     def _display_categorical_stats(self, column):
         """Отображение статистики по категориальному признаку"""
         st.write("**Статистика по категориальному признаку:**")
+        
+        # Получаем значения
+        unique_count = self.df[column].nunique()
+        
+        mode_result = self.df[column].mode()
+        most_frequent = mode_result[0] if len(mode_result) > 0 else 'N/A'
+        
+        value_counts = self.df[column].value_counts()
+        freq_most_frequent = value_counts.iloc[0] if len(value_counts) > 0 else 0
+        
+        # ВАЖНОЕ ИСПРАВЛЕНИЕ: Преобразуем все значения в строки
         cat_stats = pd.DataFrame({
             'Метрика': ['Уникальные значения', 'Самое частое значение', 'Частота самого частого значения'],
             'Значение': [
-                self.df[column].nunique(),
-                self.df[column].mode()[0] if len(self.df[column].mode()) > 0 else 'N/A',
-                self.df[column].value_counts().iloc[0] if len(self.df[column].value_counts()) > 0 else 0
+                str(unique_count),  # Преобразуем число в строку
+                str(most_frequent),  # Уже строка или преобразуем
+                str(freq_most_frequent)  # Преобразуем число в строку
             ]
         })
-        st.dataframe(cat_stats, use_container_width=True)
+        st.dataframe(cat_stats, width='stretch')

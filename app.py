@@ -1,4 +1,3 @@
-"""Главный файл приложения AutoEDA"""
 import streamlit as st
 
 from config.settings import setup_page
@@ -8,8 +7,6 @@ from modules.missing_analysis import MissingAnalysis
 from modules.numeric_analysis import NumericAnalysis
 from modules.categorical_analysis import CategoricalAnalysis
 from modules.correlation_analysis import CorrelationAnalysis
-
-# Добавьте в импорты:
 from modules.outlier_analysis import OutlierAnalysis
 
 def main():
