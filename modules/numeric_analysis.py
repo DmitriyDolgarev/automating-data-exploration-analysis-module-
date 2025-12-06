@@ -52,19 +52,13 @@ class NumericAnalysis:
         )
         
         if selected_num_col:
-            col1, col2 = st.columns(2)
-            
-            with col1:
-                self._plot_histogram_with_kde(selected_num_col)
-            
-            with col2:
-                self._plot_boxplot(selected_num_col)
+            self._plot_histogram_with_kde(selected_num_col)
     
     def _plot_histogram_with_kde(self, column):
         """Построение гистограммы с KDE"""
         fig = px.histogram(self.df, x=column, 
                          title=f'Распределение {column}',
-                         marginal='box',
+                         #marginal='box',
                          nbins=50,
                          opacity=0.7)
         

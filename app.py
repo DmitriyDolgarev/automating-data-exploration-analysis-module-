@@ -9,8 +9,11 @@ from modules.basic_analysis import BasicAnalysis
 from modules.missing_analysis import MissingAnalysis
 from modules.numeric_analysis import NumericAnalysis
 from modules.categorical_analysis import CategoricalAnalysis
+from modules.cat_test import CategoricalAnalysisTest
+from modules.cat_analysis import CatAnalysis
 from modules.correlation_analysis import CorrelationAnalysis
 from modules.outlier_analysis import OutlierAnalysis
+from modules.outler_test import OutlierAnalysisTest
 from modules.data_processing import DataProcessor
 from modules.report_generator import ReportGenerator
 
@@ -42,7 +45,9 @@ def main():
         basic_analysis = BasicAnalysis(df)
         missing_analysis = MissingAnalysis(df)
         numeric_analysis = NumericAnalysis(df)
-        categorical_analysis = CategoricalAnalysis(df)
+
+        categorical_analysis = CategoricalAnalysisTest(df)
+
         correlation_analysis = CorrelationAnalysis(df)
         outlier_analysis = OutlierAnalysis(df)
         data_processor = DataProcessor(df)

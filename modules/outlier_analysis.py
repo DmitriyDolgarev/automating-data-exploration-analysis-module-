@@ -19,33 +19,19 @@ class OutlierAnalysis:
             return
         
         # Статистика выбросов
-        with st.expander("Статистика выбросов по столбцам", expanded=True):
-            self._display_outlier_statistics()
+        self._display_outlier_statistics()
+
+        # Выбор столбца
+        selected_col = st.selectbox(
+            "Выберите столбец для анализа:",
+            self.numeric_cols,
+            key="single_boxplot_select"
+        )
         
-        # Разбивка по страницам если много столбцов
-        if len(self.numeric_cols) > 6:
-            items_per_page = 6
-            total_pages = (len(self.numeric_cols) + items_per_page - 1) // items_per_page
-            
-            page = st.number_input(
-                "Страница",
-                min_value=1,
-                max_value=total_pages,
-                value=1,
-                step=1
-            )
-            
-            start_idx = (page - 1) * items_per_page
-            end_idx = min(page * items_per_page, len(self.numeric_cols))
-            current_cols = self.numeric_cols[start_idx:end_idx]
-            
-            st.caption(f"Страница {page} из {total_pages} (столбцы {start_idx+1}-{end_idx} из {len(self.numeric_cols)})")
-        else:
-            current_cols = self.numeric_cols
-        
-        # Отображение Box Plot
-        st.write("### Box Plot диаграммы")
-        self._display_boxplots_grid(current_cols, "Вертикальная", True)
+        if (selected_col):
+            # Отображение Box Plot
+            st.write(f"### Box Plot диаграмма для столбца {selected_col}")
+            self._display_boxplots_grid(selected_col, "Вертикальная", True)
     
     def _display_outlier_statistics(self):
         """Отображение статистики по выбросам"""
@@ -98,13 +84,65 @@ class OutlierAnalysis:
             }
         )
     
-    def _display_boxplots_grid(self, columns, orientation="Вертикальная", show_points=True):
-        """Отображение сетки с Box Plot диаграммами"""
+    def _display_boxplots_grid(self, column_name, orientation="Вертикальная", show_points=True):
+        """Отображение Box Plot диаграммы"""
         
-        # Создаем контейнеры для диаграмм
-        n_cols = 2 if len(columns) > 2 else 1
-        cols = st.columns(n_cols)
-        
+        # Создаем Box Plot
+        fig = go.Figure()
+                
+        # Темная цветовая схема для контраста
+        box_color = 'rgb(70, 130, 180)'  # SteelBlue
+        median_color = 'rgb(220, 20, 60)'  # Crimson
+        line_color = 'rgb(30, 30, 30)'  # Темно-серый
+
+        # Вертикальный Box Plot
+        fig.add_trace(go.Box(
+            y=self.df[column_name].dropna(),
+            name=column_name,
+            boxpoints='outliers' if show_points else False,
+            marker_color=box_color,
+            line_color=line_color,
+            fillcolor='rgba(70, 130, 180, 0.5)',
+            whiskerwidth=0.2
+        ))
+                    
+        # Настраиваем layout с темными цветами текста
+        fig.update_layout(
+            title={
+                'text': f"{column_name}",
+                'y': 0.95,
+                'x': 0.5,
+                'xanchor': 'center',
+                'yanchor': 'top',
+                'font': dict(size=14, color='black')
+            },
+            yaxis_title="Значения",
+            yaxis_title_font_color="black",
+            yaxis_tickfont_color="black",
+            xaxis_tickfont_color="black",
+            height=400,
+            margin=dict(l=40, r=20, t=60, b=40),
+            showlegend=False,
+            paper_bgcolor='white',
+            plot_bgcolor='white'
+        )
+                    
+        # Добавляем горизонтальные линии для статистики
+        q1 = self.df[column_name].quantile(0.25)
+        median = self.df[column_name].median()
+        q3 = self.df[column_name].quantile(0.75)
+                    
+        fig.add_hline(y=median, line_dash="dash", line_color=median_color, opacity=0.7)
+        fig.add_hline(y=q1, line_dash="dot", line_color="green", opacity=0.5)
+        fig.add_hline(y=q3, line_dash="dot", line_color="green", opacity=0.5)
+
+        # Отображаем статистику под диаграммой
+        self._display_column_stats(column_name)
+                
+        # Показываем диаграмму
+        st.plotly_chart(fig, use_container_width=True, config={'displayModeBar': True})
+
+        """
         for idx, col_name in enumerate(columns):
             with cols[idx % n_cols]:
                 # Создаем Box Plot
@@ -205,6 +243,7 @@ class OutlierAnalysis:
                 
                 # Показываем диаграмму
                 st.plotly_chart(fig, use_container_width=True, config={'displayModeBar': True})
+            """
     
     def _display_column_stats(self, col_name):
         """Отображение статистики для конкретного столбца"""

@@ -53,7 +53,7 @@ class DataProcessor:
                 method = st.radio(
                     "Метод обработки пропусков:",
                     ["Удалить строки", "Заполнить средним", "Заполнить медианой", 
-                     "Заполнить модой", "Заполнить константой", "Интерполяция"],
+                     "Заполнить модой"],
                     key='missing_method'
                 )
                 
@@ -113,17 +113,6 @@ class DataProcessor:
                 mode_value = self.processed_df[col].mode()
                 if not mode_value.empty:
                     self.processed_df[col] = self.processed_df[col].fillna(mode_value[0])
-            
-            elif method == "Заполнить константой":
-                try:
-                    # Пробуем преобразовать к числу
-                    const_val = float(constant_value) if constant_value.replace('.', '', 1).isdigit() else constant_value
-                    self.processed_df[col] = self.processed_df[col].fillna(const_val)
-                except:
-                    self.processed_df[col] = self.processed_df[col].fillna(constant_value)
-            
-            elif method == "Интерполяция":
-                self.processed_df[col] = self.processed_df[col].interpolate(method='linear')
     
     def _get_changes_statistics(self):
         """Получение статистики изменений"""
