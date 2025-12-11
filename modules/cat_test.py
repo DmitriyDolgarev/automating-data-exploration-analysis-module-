@@ -209,7 +209,7 @@ class CategoricalAnalysisTest:
             return
             
         try:
-            st.write(f"**📋 Статистика по категориальному признаку '{column_name}':**")
+            st.write(f"**Статистика по категориальному признаку '{column_name}':**")
             
             # Получаем значения
             unique_count = column.nunique()

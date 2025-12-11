@@ -167,7 +167,7 @@ class CorrelationAnalysis:
                     yref="paper",
                     text=f"r = {correlation:.3f}",
                     showarrow=False,
-                    bgcolor="white",
+                    bgcolor="black",
                     bordercolor="black",
                     borderwidth=1,
                     borderpad=4
